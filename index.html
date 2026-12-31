@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog Valuation &amp; Market Analysis</title>
+<style>
+:root{--bg:#f5f3ee;--panel:#fff;--ink:#1c1b19;--muted:#6a655d;--line:#e2ddd2;--accent:#254d63;--accent2:#b5532f;--good:#2f7d4f;--bad:#a42738}
+@media(prefers-color-scheme:dark){:root{--bg:#141517;--panel:#1d1f22;--ink:#eeebe4;--muted:#9f9a90;--line:#33363a;--accent:#7db4d3;--accent2:#e58a62;--good:#66c18b;--bad:#ef6b7a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;padding:20px 28px 0;border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-size:22px;letter-spacing:-.02em}.top h1 span{color:var(--accent)}
+.top p{margin:2px 0 14px;color:var(--muted);font-size:13px}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+nav button.active{color:var(--ink);border-bottom-color:var(--accent)}
+main{max-width:1180px;margin:0 auto;padding:22px 28px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+.panel h2{margin:0 0 4px;font-size:16px}.panel h3{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.panel h3 small{text-transform:none;letter-spacing:0}
+.hint{color:var(--muted);font-size:13px;margin:2px 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-val{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.grid2,.grid-val{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi a{color:var(--accent);font-size:12px}
+label{display:grid;gap:3px;font-size:13px;color:var(--muted);margin-bottom:10px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;margin:10px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.row-between{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.filters{display:flex;gap:10px}.filters label{margin:0;display:flex;align-items:center;gap:6px}.filters select{width:auto}
+.row-gap{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}.row-gap input{width:auto}
+.btn{background:var(--accent);color:var(--bg);border:1px solid var(--accent);border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td small{display:block;color:var(--muted);font-size:12px}
+a{color:var(--accent)}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.flag{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.flag input[type=checkbox]{width:auto;margin-top:3px}
+.flag .pct{display:flex;align-items:center;gap:3px}.flag .pct input{width:56px;padding:3px 6px}
+.flag small{color:var(--muted);display:block}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.res{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.res.main{border-color:var(--accent);border-width:2px}
+.res b{display:block;font-size:24px;letter-spacing:-.02em}.res span{font-size:12px;color:var(--muted)}
+.note{border-left:3px solid var(--accent2);padding:6px 12px;color:var(--muted);font-size:13px;margin:10px 0}
+.error{color:var(--bad)}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.prose h3{margin-top:22px;color:var(--ink);text-transform:none;font-size:15px;letter-spacing:0}
+.prose ul{padding-left:20px}.prose code,code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:13px}
+svg text{fill:var(--muted);font-size:11px}
+.sens td.hot{background:color-mix(in srgb,var(--accent) 18%,transparent);font-weight:700}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Catalog Valuation <span>&amp; Market Analysis</span></h1>
+    <p>Music rights acquisition: deal history, market trends, and a diligence-adjusted valuation model</p>
+  </div>
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-tab="market" class="active">Market</button>
+    <button role="tab" data-tab="valuation">Valuation</button>
+    <button role="tab" data-tab="portfolio">Portfolio</button>
+    <button role="tab" data-tab="method">Method &amp; sources</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ MARKET ============ -->
+<section id="tab-market" class="tab">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div class="panel"><h2>Reported deal size by year</h2><p class="hint">Sum of reported prices in the deal table (USD, millions). Not the whole market, only the deals listed below.</p><div id="chart-deals"></div></div>
+    <div class="panel"><h2>NPS multiples: peak vs. today</h2><p class="hint">Price paid divided by yearly Net Publisher's Share.</p><div id="chart-multiples"></div></div>
+  </div>
+  <div class="panel">
+    <div class="row-between"><h2>Reported transactions</h2>
+      <div class="filters">
+        <label>Rights <select id="f-rights"><option value="">All</option><option value="publishing">Publishing</option><option value="masters">Masters</option><option value="both">Both</option><option value="company">Company</option></select></label>
+        <label>Buyer <select id="f-buyer"></select></label>
+      </div>
+    </div>
+    <div class="table-wrap"><table id="deal-table"></table></div>
+    <p class="hint">Prices are press-reported estimates, not confirmed by the parties. Click a catalog's source link to verify.</p>
+  </div>
+</section>
+
+<!-- ============ VALUATION ============ -->
+<section id="tab-valuation" class="tab" hidden>
+  <div class="grid-val">
+    <div class="panel">
+      <h2>Inputs</h2>
+      <label>Catalog name <input id="v-name" value="Example Catalog"></label>
+      <label>Annual NPS (USD) <input id="v-nps" type="number" min="0" step="1000" value="1000000"></label>
+      <label>Ownership share (%) <input id="v-own" type="number" min="0" max="100" step="1" value="100"></label>
+      <label>Catalog type (sets multiple range)
+        <select id="v-type"></select></label>
+
+      <h3>DCF assumptions</h3>
+      <div class="two">
+        <label>Growth / yr (%) <input id="v-g" type="number" step="0.5" value="2"></label>
+        <label>Discount rate (%) <input id="v-r" type="number" step="0.5" value="9"></label>
+        <label>Terminal growth (%) <input id="v-gt" type="number" step="0.5" value="1"></label>
+        <label>Forecast years <input id="v-years" type="number" min="1" max="30" value="10"></label>
+      </div>
+
+      <h3>Diligence flags <small>(business-affairs risk haircuts)</small></h3>
+      <div id="v-flags"></div>
+    </div>
+
+    <div>
+      <div class="panel" id="v-result"></div>
+      <div class="panel"><h2>Sensitivity: DCF value vs. discount rate and growth</h2><div class="table-wrap"><table id="v-sens"></table></div></div>
+      <div class="panel"><h2>Projected NPS (year by year)</h2><div id="v-chart"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PORTFOLIO ============ -->
+<section id="tab-portfolio" class="tab" hidden>
+  <div class="panel">
+    <h2>Screen a list of catalogs</h2>
+    <p>Paste CSV or load a file. Columns: <code>name, nps, ownership_pct, type, flags</code> (type: newer / evergreen / premium; flags: ids separated by <code>|</code>, e.g. <code>samples|title</code>). Uses the multiple method with the diligence haircuts from the Valuation tab.</p>
+    <div class="row-gap">
+      <input type="file" id="p-file" accept=".csv,text/csv">
+      <button class="btn ghost" id="p-sample">Load sample data</button>
+      <button class="btn ghost" id="p-export" disabled>Export results CSV</button>
+    </div>
+    <textarea id="p-text" rows="6" placeholder="name,nps,ownership_pct,type,flags"></textarea>
+    <button class="btn" id="p-run">Run screen</button>
+    <p id="p-msg" class="error" hidden></p>
+    <div class="table-wrap"><table id="p-table"></table></div>
+  </div>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section id="tab-method" class="tab" hidden>
+  <div class="panel prose" id="method"></div>
+</section>
+</main>
+
+<footer>Educational / portfolio project. Not investment advice. Deal values are reported estimates.</footer>
+
+<script>
+/* ==========================================================================
+   DATA: every number in the app that describes the real market lives here,
+   with a source. Edit this file to update or extend the dataset.
+
+   IMPORTANT: Catalog deal prices are almost always *reported estimates*
+   (from trade press), not confirmed by the parties. The app labels them that way.
+   Last researched: December 2026.
+   ========================================================================== */
+
+// Individual reported transactions.
+// rights: "publishing" | "masters" | "both" | "company"
+const DEALS = [
+  { id: 1, year: 2020, catalog: "Bob Dylan (songwriting catalog)", buyer: "Universal Music Publishing Group",
+    rights: "publishing", value_usd_m: 300,
+    note: "Reported as more than $300M. Dylan's recorded catalog went to Sony in 2022; one outlet puts the two deals at $450-500M combined.",
+    source: "LA Business Journal", url: "https://labusinessjournal.com/media/taxes-ip-value-and-artist-estate-planning-drive-increase-in-high-dollar-catalog-deals/" },
+  { id: 2, year: 2021, catalog: "Bruce Springsteen (masters + publishing)", buyer: "Sony Music",
+    rights: "both", value_usd_m: 550,
+    note: "Estimated; some outlets report about $500M.",
+    source: "LA Business Journal", url: "https://labusinessjournal.com/media/taxes-ip-value-and-artist-estate-planning-drive-increase-in-high-dollar-catalog-deals/" },
+  { id: 3, year: 2021, catalog: "Red Hot Chili Peppers", buyer: "Hipgnosis",
+    rights: "publishing", value_usd_m: 100,
+    note: "Reported as 'more than $100M'. Treated as a floor.",
+    source: "Yardbarker (secondary)", url: "https://www.yardbarker.com/entertainment/articles/musical_artists_whose_publishing_catalogs_have_commanded_big_bucks/s1__34368641" },
+  { id: 4, year: 2022, catalog: "David Bowie (publishing)", buyer: "Warner Chappell Music",
+    rights: "publishing", value_usd_m: 250,
+    note: "Reported figure.",
+    source: "Fortune", url: "https://fortune.com/2022/12/22/justin-bieber-back-catalog-music-rights-streaming-royalties-streaming/" },
+  { id: 5, year: 2022, catalog: "Justin Timberlake", buyer: "Hipgnosis",
+    rights: "publishing", value_usd_m: 100,
+    note: "Reported figure.",
+    source: "Fortune", url: "https://fortune.com/2022/12/22/justin-bieber-back-catalog-music-rights-streaming-royalties-streaming/" },
+  { id: 6, year: 2023, catalog: "Justin Bieber (290 songs)", buyer: "Hipgnosis",
+    rights: "publishing", value_usd_m: 200,
+    note: "Terms were not disclosed by the parties; Billboard reported about $200M. Outlets differ on whether recorded rights are included.",
+    source: "CNN", url: "https://amp.cnn.com/cnn/2023/01/24/media/justin-bieber-music-catalog-reliable-sources/index.html" },
+  { id: 7, year: 2024, catalog: "Michael Jackson (50% stake: masters + publishing)", buyer: "Sony Music",
+    rights: "both", value_usd_m: 600,
+    note: "At least $600M for a half stake, implying roughly $1.2B+ for the whole. Partial-ownership deal. Excludes theatrical (MJ the Musical) royalties.",
+    source: "Rolling Stone / Billboard", url: "https://www.rollingstone.com/music/music-news/michael-jackson-catalog-deal-sony-1234965818/" },
+  { id: 8, year: 2024, catalog: "Hipgnosis Songs Fund (~150 artists' catalogs)", buyer: "Concord (backed by Apollo)",
+    rights: "company", value_usd_m: 1400,
+    note: "Takeover of a listed fund at $1.16/share cash, a 32% premium to the prior close. Priced as a company, not a single catalog.",
+    source: "CNBC", url: "https://www.cnbc.com/2024/04/18/music-investment-firm-hipgnosis-agrees-1point4-billion-sale-to-concord-.html/" },
+  { id: 9, year: 2024, catalog: "Queen (recorded + publishing + other rights)", buyer: "Sony Music",
+    rights: "both", value_usd_m: 1270,
+    note: "Reported at GBP 1B (~$1.27B) per Variety/HITS. Complicated rights chain: Disney reportedly holds North American recorded rights.",
+    source: "Stereogum (citing Variety/HITS)", url: "https://stereogum.com/2268749/queens-catalog-acquired-for-1-27-billion-most-expensive-music-sale-ever/news" },
+  { id: 10, year: 2024, catalog: "Pink Floyd (recorded music + name & likeness)", buyer: "Sony Music",
+    rights: "masters", value_usd_m: 400,
+    note: "Financial Times first reported. Songwriting/publishing NOT included. Rumored asking price was about $500M.",
+    source: "Vice (citing Financial Times)", url: "https://www.vice.com/en/article/pink-floyd-sells-music-catalog-rights-sony-400-million" },
+];
+
+// Market-wide aggregates. These come from industry trackers via secondary write-ups,
+// so confirm against the original report before quoting them in an interview.
+const MARKET = {
+  // Net Publisher's Share (NPS) multiple: price paid / yearly NPS.
+  multiple_peak_2021: { low: 22, high: 25, source: "Billboard / Shot Tower Analytics via Vitrina", url: "https://vitrina.ai/blog/private-equity-media-and-entertainment/" },
+  multiple_2024_over_20m: { value: 16.1, source: "Billboard / Shot Tower Analytics via Vitrina", url: "https://vitrina.ai/blog/private-equity-media-and-entertainment/" },
+  volume: [
+    { year: 2024, deals: 557, usd_b: 10.7 },
+    { year: 2025, deals: 566, usd_b: 13.0 },
+  ],
+  volume_source: { name: "Citrin Cooperman via Vitrina", url: "https://vitrina.ai/blog/private-equity-media-and-entertainment/" },
+};
+
+// Indicative multiple ranges of NPS by catalog type.
+// Source is a commercial broker blog, so treat as a rough guide, not a benchmark.
+const MULTIPLE_PRESETS = {
+  newer:     { label: "Newer catalog (5-10 yrs old)",          low: 5,  high: 10 },
+  evergreen: { label: "Evergreen (15+ yrs, stable earnings)",  low: 10, high: 15 },
+  premium:   { label: "Premium / iconic catalog",              low: 18, high: 25 },
+};
+const MULTIPLE_PRESET_SOURCE = { name: "SellYourMusicRights.com (broker blog)", url: "https://sellyourmusicrights.com/blog/music-catalog-valuation/" };
+
+// Business-affairs diligence flags. Each lowers value by an ASSUMED haircut.
+// These percentages are illustrative defaults for the exercise, not market data;
+// the user can change them in the app.
+const DILIGENCE_FLAGS = [
+  { id: "samples",    label: "Uncleared samples / interpolations in key songs", haircut: 5,
+    why: "Unlicensed samples can mean takedowns, back-payments, or a share of royalties owed to the original rights holders." },
+  { id: "title",      label: "Chain of title gaps (missing splits, unsigned agreements)", haircut: 7,
+    why: "If ownership can't be proven, a buyer can't be sure what it's buying or who to pay." },
+  { id: "reg",        label: "Works not fully registered with PROs / MLC / SoundExchange", haircut: 3,
+    why: "Unregistered works can leak income that the buyer must then chase and recover." },
+  { id: "termination",label: "US termination-rights window opening soon", haircut: 6,
+    why: "Under US copyright law, authors can often reclaim assignments after 35 years, which caps long-term value." },
+  { id: "unrecouped", label: "Unrecouped advances / encumbrances on the income", haircut: 4,
+    why: "Existing recoupment or liens can divert income that the NPS figure appears to include." },
+  { id: "consent",    label: "Co-owner consent or approval rights needed", haircut: 3,
+    why: "Co-publishers or estates with approval rights can slow or block licensing and a sale." },
+];
+
+</script>
+<script>
+/* ==========================================================================
+   VALUATION ENGINE: pure functions, no page code, so it can be tested alone.
+
+   Key term: NPS = Net Publisher's Share, the income a catalog owner keeps
+   after writer royalties and collection costs. Buyers quote prices as a
+   "multiple" of yearly NPS (e.g. 16x NPS).
+   ========================================================================== */
+
+// Method 1: multiple of NPS.   value = NPS x multiple x ownership share
+function multipleValue(nps, multiple, ownershipPct) {
+  return nps * multiple * (ownershipPct / 100);
+}
+
+// Method 2: discounted cash flow (DCF).
+// Project NPS for `years` years growing at `growthPct`, then add a terminal value
+// (the worth of all later years) using the Gordon growth formula:
+//     TV = NPS_final x (1 + g_terminal) / (r - g_terminal)
+// Each future dollar is worth less today, so divide by (1 + r)^t.
+function dcfValue({ nps, growthPct, discountPct, terminalGrowthPct, years, ownershipPct }) {
+  const r = discountPct / 100, g = growthPct / 100, gt = terminalGrowthPct / 100;
+  if (r <= gt) return { error: "Discount rate must be higher than terminal growth." };
+  let pv = 0, cash = nps;
+  const rows = [];
+  for (let t = 1; t <= years; t++) {
+    cash = cash * (1 + g);
+    const discounted = cash / Math.pow(1 + r, t);
+    pv += discounted;
+    rows.push({ year: t, cash, discounted });
+  }
+  const terminal = (cash * (1 + gt)) / (r - gt);
+  const terminalPV = terminal / Math.pow(1 + r, years);
+  const share = ownershipPct / 100;
+  return {
+    rows,
+    pvCashFlows: pv * share,
+    terminalPV: terminalPV * share,
+    total: (pv + terminalPV) * share,
+    impliedMultiple: (pv + terminalPV) / nps,
+  };
+}
+
+// Diligence haircuts compound: two 5% flags cost 9.75%, not 10%.
+function applyHaircuts(value, haircutPcts) {
+  const factor = haircutPcts.reduce((f, h) => f * (1 - h / 100), 1);
+  return { value: value * factor, lossPct: (1 - factor) * 100 };
+}
+
+// Sensitivity grid: DCF total for each discount rate x growth rate pair.
+function sensitivity(base, discounts, growths) {
+  return discounts.map((d) => growths.map((g) => {
+    const res = dcfValue({ ...base, discountPct: d, growthPct: g });
+    return res.error ? null : res.total;
+  }));
+}
+
+// Average NPS over several years; smoother than a single (possibly spiky) year.
+function averageNps(list) {
+  const nums = list.filter((n) => Number.isFinite(n) && n >= 0);
+  return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0;
+}
+
+const fmtUSD = (n) => {
+  if (n == null || !Number.isFinite(n)) return "n/a";
+  const a = Math.abs(n);
+  if (a >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+  if (a >= 1e3) return "$" + Math.round(n / 1e3).toLocaleString() + "K";
+  return "$" + Math.round(n).toLocaleString();
+};
+
+if (typeof module !== "undefined") module.exports = { multipleValue, dcfValue, applyHaircuts, sensitivity, averageNps, fmtUSD };
+
+</script>
+<script>
+"use strict";
+/* UI code. Valuation math lives in valuation.js; market data lives in data.js. */
+
+// ---- tiny DOM helper: builds elements with textContent only (no innerHTML),
+// so text from CSV files or inputs can never inject markup.
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "value") el.value = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return el;
+}
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (text != null) el.textContent = text;
+  return el;
+}
+const money = (m) => (m >= 1000 ? "$" + (m / 1000).toFixed(2) + "B" : "$" + m + "M");
+
+// ---------------------------------------------------------------- tabs
+document.querySelectorAll("#tabs button").forEach((b) =>
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
+    document.querySelectorAll(".tab").forEach((t) => (t.hidden = t.id !== "tab-" + b.dataset.tab));
+  }));
+
+// ---------------------------------------------------------------- MARKET
+function renderKpis() {
+  const latest = MARKET.volume[MARKET.volume.length - 1], prev = MARKET.volume[MARKET.volume.length - 2];
+  const avgNow = (latest.usd_b * 1000) / latest.deals, avgPrev = (prev.usd_b * 1000) / prev.deals;
+  const biggest = DEALS.filter((d) => d.rights !== "company").sort((a, b) => b.value_usd_m - a.value_usd_m)[0];
+  const kpi = (big, label, link) => h("div", { class: "kpi" }, h("b", {}, big), h("span", {}, label), link ? h("div", {}, link) : null);
+  const src = (s) => h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.source || s.name);
+  $("kpis").replaceChildren(
+    kpi(`${MARKET.multiple_peak_2021.low}-${MARKET.multiple_peak_2021.high}x`, "NPS multiple at the 2021 peak", src(MARKET.multiple_peak_2021)),
+    kpi(`${MARKET.multiple_2024_over_20m.value}x`, "NPS multiple, deals over $20M (2024)", src(MARKET.multiple_2024_over_20m)),
+    kpi(`${latest.deals} deals / $${latest.usd_b}B`, `Transactions in ${latest.year} (vs ${prev.deals} / $${prev.usd_b}B in ${prev.year})`, src(MARKET.volume_source)),
+    kpi(`$${avgNow.toFixed(1)}M avg deal`, `${latest.year} average size, calculated (${prev.year}: $${avgPrev.toFixed(1)}M)`),
+    kpi(money(biggest.value_usd_m), `Largest single-artist deal listed: ${biggest.catalog.split(" (")[0]}`, src(biggest)),
+  );
+}
+
+function barChart(target, data, { w = 520, h: ht = 230, fmt = (v) => v }) {
+  const pad = { l: 58, r: 10, t: 14, b: 30 };
+  const raw = Math.max(...data.map((d) => d.value)) * 1.05 || 1;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const max = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((m) => m >= raw);  // round axis top to a tidy number
+  const s = svg("svg", { viewBox: `0 0 ${w} ${ht}`, width: "100%", role: "img" });
+  const bw = (w - pad.l - pad.r) / data.length;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + ((ht - pad.t - pad.b) * i) / 4;
+    s.append(svg("line", { x1: pad.l, x2: w - pad.r, y1: y, y2: y, stroke: "currentColor", "stroke-opacity": ".12" }));
+    s.append(svg("text", { x: pad.l - 6, y: y + 4, "text-anchor": "end" }, fmt(max - (max * i) / 4)));
+  }
+  data.forEach((d, i) => {
+    const bh = ((ht - pad.t - pad.b) * d.value) / max, x = pad.l + i * bw + bw * 0.18;
+    s.append(svg("rect", { x, y: ht - pad.b - bh, width: bw * 0.64, height: bh, rx: 3, fill: d.color || "var(--accent)" }));
+    s.append(svg("text", { x: x + bw * 0.32, y: ht - 12, "text-anchor": "middle" }, d.label));
+    if (d.top) s.append(svg("text", { x: x + bw * 0.32, y: ht - pad.b - bh - 4, "text-anchor": "middle", style: "fill:var(--ink)" }, d.top));
+  });
+  target.replaceChildren(s);
+}
+
+function renderMarketCharts() {
+  const byYear = {};
+  for (const d of DEALS) if (d.rights !== "company") byYear[d.year] = (byYear[d.year] || 0) + d.value_usd_m;
+  const years = Object.keys(byYear).sort();
+  barChart($("chart-deals"), years.map((y) => ({ label: y, value: byYear[y], top: money(byYear[y]) })),
+    { fmt: (v) => "$" + Math.round(v) + "M" });
+  $("chart-deals").append(h("p", { class: "hint" }, "Excludes the Hipgnosis company takeover. Few deals per year, so one mega-deal moves a bar."));
+
+  // Range chart for multiples
+  const rows = [
+    { label: "2021 peak", lo: MARKET.multiple_peak_2021.low, hi: MARKET.multiple_peak_2021.high, color: "var(--accent2)" },
+    { label: "2024 (deals > $20M)", lo: MARKET.multiple_2024_over_20m.value, hi: MARKET.multiple_2024_over_20m.value, color: "var(--accent)" },
+    ...Object.values(MULTIPLE_PRESETS).map((p) => ({ label: p.label.split(" (")[0], lo: p.low, hi: p.high, color: "var(--muted)" })),
+  ];
+  const W = 520, rowH = 36, L = 150, scaleMax = 30, H = rows.length * rowH + 34;
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img" });
+  const x = (v) => L + ((W - L - 20) * v) / scaleMax;
+  for (let v = 0; v <= scaleMax; v += 5) {
+    s.append(svg("line", { x1: x(v), x2: x(v), y1: 6, y2: H - 24, stroke: "currentColor", "stroke-opacity": ".12" }));
+    s.append(svg("text", { x: x(v), y: H - 8, "text-anchor": "middle" }, v + "x"));
+  }
+  rows.forEach((r, i) => {
+    const y = 12 + i * rowH;
+    s.append(svg("text", { x: L - 8, y: y + 14, "text-anchor": "end", style: "fill:var(--ink)" }, r.label));
+    const single = r.lo === r.hi;
+    s.append(svg("rect", { x: x(r.lo) - (single ? 5 : 0), y: y + 2, width: single ? 10 : x(r.hi) - x(r.lo), height: 18, rx: 3, fill: r.color }));
+    s.append(svg("text", { x: x(r.hi) + (single ? 10 : 6), y: y + 15 }, single ? r.lo + "x" : `${r.lo}-${r.hi}x`));
+  });
+  $("chart-multiples").replaceChildren(s, h("p", { class: "hint" }, "Grey bars are indicative ranges from a broker blog (see Method & sources), not tracked benchmarks."));
+}
+
+function renderDeals() {
+  const rights = $("f-rights").value, buyer = $("f-buyer").value;
+  const rows = DEALS.filter((d) => (!rights || d.rights === rights) && (!buyer || d.buyer === buyer))
+    .sort((a, b) => b.year - a.year || b.value_usd_m - a.value_usd_m);
+  const t = $("deal-table");
+  t.replaceChildren(
+    h("thead", {}, h("tr", {}, ["Year", "Catalog", "Buyer", "Rights", "Reported price", "Source"].map((c, i) => h("th", { class: i === 4 ? "num" : "" }, c)))),
+    h("tbody", {}, rows.map((d) => h("tr", {},
+      h("td", {}, String(d.year)),
+      h("td", {}, d.catalog, h("small", {}, d.note)),
+      h("td", {}, d.buyer),
+      h("td", {}, h("span", { class: "tag" }, d.rights)),
+      h("td", { class: "num" }, money(d.value_usd_m)),
+      h("td", {}, h("a", { href: d.url, target: "_blank", rel: "noopener" }, d.source)),
+    ))));
+}
+
+function initMarket() {
+  renderKpis(); renderMarketCharts();
+  const buyers = [...new Set(DEALS.map((d) => d.buyer))].sort();
+  $("f-buyer").replaceChildren(h("option", { value: "" }, "All"), ...buyers.map((b) => h("option", { value: b }, b)));
+  $("f-rights").addEventListener("change", renderDeals);
+  $("f-buyer").addEventListener("change", renderDeals);
+  renderDeals();
+}
+
+// ---------------------------------------------------------------- VALUATION
+const flagState = Object.fromEntries(DILIGENCE_FLAGS.map((f) => [f.id, { on: false, pct: f.haircut }]));
+
+function initValuationForm() {
+  $("v-type").replaceChildren(...Object.entries(MULTIPLE_PRESETS).map(([k, p]) =>
+    h("option", { value: k, selected: k === "evergreen" }, `${p.label}: ${p.low}-${p.high}x`)));
+  $("v-flags").replaceChildren(...DILIGENCE_FLAGS.map((f) => {
+    const cb = h("input", { type: "checkbox", id: "flag-" + f.id });
+    const pct = h("input", { type: "number", min: "0", max: "50", step: "0.5", value: String(f.haircut), "aria-label": f.label + " haircut %" });
+    cb.addEventListener("change", () => { flagState[f.id].on = cb.checked; renderValuation(); });
+    pct.addEventListener("input", () => { flagState[f.id].pct = Math.min(50, Math.max(0, parseFloat(pct.value) || 0)); renderValuation(); });
+    return h("div", { class: "flag" }, cb, h("label", { for: "flag-" + f.id, style: "margin:0" }, f.label, h("small", {}, f.why)), h("span", { class: "pct" }, pct, "%"));
+  }));
+  document.querySelectorAll("#tab-valuation input:not([type=checkbox]), #tab-valuation select").forEach((el) => {
+    if (!el.closest(".flag")) el.addEventListener("input", renderValuation);
+  });
+}
+
+const num = (id, fallback = 0) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : fallback; };
+const activeHaircuts = () => DILIGENCE_FLAGS.filter((f) => flagState[f.id].on).map((f) => flagState[f.id].pct);
+
+function renderValuation() {
+  const nps = Math.max(0, num("v-nps")), own = Math.min(100, Math.max(0, num("v-own", 100)));
+  const preset = MULTIPLE_PRESETS[$("v-type").value];
+  const mid = (preset.low + preset.high) / 2;
+  const hc = activeHaircuts();
+  const adj = (v) => applyHaircuts(v, hc);
+  const mv = { low: multipleValue(nps, preset.low, own), mid: multipleValue(nps, mid, own), high: multipleValue(nps, preset.high, own) };
+  const base = { nps, growthPct: num("v-g"), discountPct: num("v-r", 9), terminalGrowthPct: num("v-gt"), years: Math.min(30, Math.max(1, Math.round(num("v-years", 10)))), ownershipPct: own };
+  const dcf = dcfValue(base);
+  const out = $("v-result");
+
+  const res = (label, value, main) => h("div", { class: "res" + (main ? " main" : "") }, h("b", {}, fmtUSD(value)), h("span", {}, label));
+  const kids = [h("h2", {}, $("v-name").value || "Catalog"), h("p", { class: "hint" }, `Ownership ${own}% of NPS ${fmtUSD(nps)}/yr`)];
+
+  kids.push(h("h3", {}, "Multiple method"),
+    h("div", { class: "result-grid" }, res(`Low (${preset.low}x)`, mv.low), res(`Mid (${mid}x)`, mv.mid, true), res(`High (${preset.high}x)`, mv.high)));
+
+  if (dcf.error) {
+    kids.push(h("p", { class: "error" }, dcf.error));
+  } else {
+    kids.push(h("h3", {}, "DCF method"),
+      h("div", { class: "result-grid" },
+        res("DCF value", dcf.total, true),
+        res(`PV of ${base.years} years of cash flow`, dcf.pvCashFlows),
+        res("PV of terminal value", dcf.terminalPV),
+        h("div", { class: "res" }, h("b", {}, dcf.impliedMultiple.toFixed(1) + "x"), h("span", {}, "Implied NPS multiple"))));
+    const pctTerm = (dcf.terminalPV / dcf.total) * 100;
+    const ref = MARKET.multiple_2024_over_20m.value;
+    kids.push(h("p", { class: "note" },
+      `${pctTerm.toFixed(0)}% of the DCF value comes from the terminal value, so the result leans heavily on the discount-rate and terminal-growth assumptions. ` +
+      `Implied multiple ${dcf.impliedMultiple.toFixed(1)}x vs. ${ref}x market reference for 2024 deals over $20M.`));
+  }
+
+  if (hc.length) {
+    const a = adj(mv.mid), b = dcf.error ? null : adj(dcf.total);
+    kids.push(h("h3", {}, `After diligence haircuts (${hc.length} flag${hc.length > 1 ? "s" : ""}, ${a.lossPct.toFixed(1)}% total)`),
+      h("div", { class: "result-grid" },
+        res("Multiple method (mid), adjusted", a.value, true),
+        b ? res("DCF value, adjusted", b.value) : null,
+        h("div", { class: "res" }, h("b", { class: "bad" }, "-" + fmtUSD(mv.mid - a.value)), h("span", {}, "Value at risk (mid multiple)"))),
+      h("p", { class: "note" }, "Haircuts are illustrative assumptions and compound. In a real deal, the buyer would price each issue based on its specific facts."));
+  } else {
+    kids.push(h("p", { class: "note" }, "No diligence flags selected. Tick any that apply to see how rights problems change the price."));
+  }
+  out.replaceChildren(...kids);
+
+  // sensitivity
+  const sens = $("v-sens");
+  if (dcf.error) { sens.replaceChildren(); $("v-chart").replaceChildren(); return; }
+  const ds = [-2, -1, 0, 1, 2].map((d) => base.discountPct + d);
+  const gs = [-2, -1, 0, 1, 2].map((g) => base.growthPct + g);
+  const grid = sensitivity(base, ds, gs);
+  sens.replaceChildren(
+    h("thead", {}, h("tr", {}, h("th", {}, "Discount \\ Growth"), gs.map((g) => h("th", { class: "num" }, g.toFixed(1) + "%")))),
+    h("tbody", { class: "sens" }, ds.map((d, i) => h("tr", {}, h("th", {}, d.toFixed(1) + "%"),
+      grid[i].map((v, j) => h("td", { class: "num" + (i === 2 && j === 2 ? " hot" : "") }, v == null ? "n/a" : fmtUSD(v)))))));
+  barChart($("v-chart"), dcf.rows.map((r) => ({ label: "Y" + r.year, value: r.cash })), { w: 620, h: 220, fmt: (v) => fmtUSD(v) });
+}
+
+// ---------------------------------------------------------------- PORTFOLIO
+const SAMPLE_CSV = `name,nps,ownership_pct,type,flags
+Fictional Catalog A (2000s pop),850000,100,evergreen,
+Fictional Catalog B (new hip-hop),240000,100,newer,samples|reg
+Fictional Catalog C (rock classics),3200000,50,premium,consent
+Fictional Catalog D (indie folk),120000,100,newer,title|unrecouped
+Fictional Catalog E (soul/funk),1500000,100,evergreen,samples|title|termination`;
+let lastResults = [];
+
+function parseCsv(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c.trim()));
+}
+const csvSafe = (v) => { const s = String(v ?? ""); const t = /^[=+\-@\t\r]/.test(s) ? "'" + s : s; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+
+function runPortfolio() {
+  const msg = $("p-msg"); msg.hidden = true;
+  const rows = parseCsv($("p-text").value);
+  if (rows.length < 2) { msg.textContent = "Add a header row plus at least one catalog."; msg.hidden = false; return; }
+  const head = rows[0].map((c) => c.trim().toLowerCase());
+  const col = (n) => head.indexOf(n);
+  if (["name", "nps"].some((n) => col(n) < 0)) { msg.textContent = "Header must include at least: name, nps."; msg.hidden = false; return; }
+  const problems = []; lastResults = [];
+  rows.slice(1).forEach((r, i) => {
+    const line = i + 2, get = (n) => (col(n) >= 0 ? (r[col(n)] || "").trim() : "");
+    const nps = parseFloat(get("nps")), own = get("ownership_pct") === "" ? 100 : parseFloat(get("ownership_pct"));
+    const type = get("type") || "evergreen";
+    if (!Number.isFinite(nps) || nps < 0) return problems.push(`Line ${line}: nps must be a non-negative number.`);
+    if (!Number.isFinite(own) || own < 0 || own > 100) return problems.push(`Line ${line}: ownership_pct must be 0-100.`);
+    if (!MULTIPLE_PRESETS[type]) return problems.push(`Line ${line}: type "${type}" must be newer, evergreen or premium.`);
+    const ids = get("flags").split("|").map((s) => s.trim()).filter(Boolean);
+    const unknown = ids.filter((id) => !flagState[id]);
+    if (unknown.length) return problems.push(`Line ${line}: unknown flag(s) ${unknown.join(", ")}. Valid: ${DILIGENCE_FLAGS.map((f) => f.id).join(", ")}.`);
+    const p = MULTIPLE_PRESETS[type];
+    const gross = (m) => multipleValue(nps, m, own);
+    const hcs = ids.map((id) => flagState[id].pct);
+    const adj = applyHaircuts(gross((p.low + p.high) / 2), hcs);
+    lastResults.push({ name: get("name") || "(unnamed)", nps, own, type, flags: ids, low: applyHaircuts(gross(p.low), hcs).value,
+      mid: adj.value, high: applyHaircuts(gross(p.high), hcs).value, lossPct: adj.lossPct });
+  });
+  if (problems.length) { msg.textContent = problems.join("  "); msg.hidden = false; }
+  renderPortfolioTable();
+}
+
+function renderPortfolioTable() {
+  const t = $("p-table"); $("p-export").disabled = !lastResults.length;
+  if (!lastResults.length) return t.replaceChildren();
+  const total = lastResults.reduce((a, r) => ({ low: a.low + r.low, mid: a.mid + r.mid, high: a.high + r.high }), { low: 0, mid: 0, high: 0 });
+  const sorted = [...lastResults].sort((a, b) => b.mid - a.mid);
+  t.replaceChildren(
+    h("thead", {}, h("tr", {}, ["Catalog", "NPS", "Own %", "Type", "Flags", "Low", "Mid", "High", "Haircut"].map((c, i) => h("th", { class: i === 0 || i === 3 || i === 4 ? "" : "num" }, c)))),
+    h("tbody", {}, sorted.map((r) => h("tr", {},
+      h("td", {}, r.name), h("td", { class: "num" }, fmtUSD(r.nps)), h("td", { class: "num" }, String(r.own)), h("td", {}, h("span", { class: "tag" }, r.type)),
+      h("td", {}, r.flags.join(", ") || "none"),
+      h("td", { class: "num" }, fmtUSD(r.low)), h("td", { class: "num" }, h("b", {}, fmtUSD(r.mid))), h("td", { class: "num" }, fmtUSD(r.high)),
+      h("td", { class: "num " + (r.lossPct > 0 ? "bad" : "") }, r.lossPct ? "-" + r.lossPct.toFixed(1) + "%" : "0%")))),
+    h("tfoot", {}, h("tr", {}, h("td", { colspan: 5 }, h("b", {}, "Portfolio total")), h("td", { class: "num" }, fmtUSD(total.low)), h("td", { class: "num" }, h("b", {}, fmtUSD(total.mid))), h("td", { class: "num" }, fmtUSD(total.high)), h("td", {}))));
+}
+
+function initPortfolio() {
+  $("p-sample").addEventListener("click", () => { $("p-text").value = SAMPLE_CSV; runPortfolio(); });
+  $("p-run").addEventListener("click", runPortfolio);
+  $("p-file").addEventListener("change", (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    if (f.size > 1e6) { $("p-msg").textContent = "File too large (max 1 MB)."; $("p-msg").hidden = false; return; }
+    const rd = new FileReader(); rd.onload = () => { $("p-text").value = rd.result; runPortfolio(); }; rd.readAsText(f);
+  });
+  $("p-export").addEventListener("click", () => {
+    const lines = [["name", "nps", "ownership_pct", "type", "flags", "low", "mid", "high", "haircut_pct"].join(",")];
+    for (const r of lastResults) lines.push([r.name, r.nps, r.own, r.type, r.flags.join("|"), Math.round(r.low), Math.round(r.mid), Math.round(r.high), r.lossPct.toFixed(2)].map(csvSafe).join(","));
+    const a = h("a", { href: URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" })), download: "catalog-screen-results.csv" });
+    document.body.append(a); a.click(); a.remove();
+  });
+}
+
+// ---------------------------------------------------------------- METHOD
+function renderMethod() {
+  const link = (s) => h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.name || s.source);
+  $("method").replaceChildren(
+    h("h2", {}, "Method & sources"),
+    h("h3", {}, "What is being valued"),
+    h("p", {}, "Net Publisher's Share (NPS) is the income a rights owner keeps after writers are paid and collection costs are taken out. Buyers usually quote a price as a multiple of one year of NPS."),
+    h("h3", {}, "Two methods"),
+    h("ul", {},
+      h("li", {}, h("b", {}, "Multiple: "), h("code", {}, "value = NPS x multiple x ownership%"), ". Fast, and how deals are discussed. The multiple range depends on the catalog type."),
+      h("li", {}, h("b", {}, "DCF: "), "Project NPS forward, discount each year back to today, and add a terminal value (", h("code", {}, "NPS x (1+g) / (r - g)"), "). The implied multiple lets you compare it with the market.")),
+    h("h3", {}, "Business-affairs layer"),
+    h("p", {}, "Rights problems lower what a buyer will pay: uncleared samples or interpolations, gaps in chain of title, unregistered works, termination-rights windows, unrecouped advances, and co-owner consent rights. The haircut percentages are assumptions for illustration, and you can change them. Each is compounded, not added."),
+    h("h3", {}, "Limitations (read before quoting any number)"),
+    h("ul", {},
+      h("li", {}, "Deal prices are press-reported estimates. Terms are rarely confirmed, and several outlets disagree on some figures."),
+      h("li", {}, "Individual deals are not shown as multiples because NPS for them is not public. The market multiples come from industry trackers via secondary write-ups."),
+      h("li", {}, "Deals differ a lot in what was bought (publishing, masters, name and likeness, partial stakes, whole companies), so prices are not directly comparable."),
+      h("li", {}, "The DCF is sensitive to discount rate and terminal growth; use the sensitivity table, not a single number."),
+      h("li", {}, "This is an educational model, not investment or legal advice.")),
+    h("h3", {}, "Sources"),
+    h("ul", {},
+      DEALS.map((d) => h("li", {}, `${d.catalog} (${d.year}): `, link(d))),
+      h("li", {}, "Market multiples: ", link(MARKET.multiple_2024_over_20m)),
+      h("li", {}, "Transaction counts and volume: ", link(MARKET.volume_source)),
+      h("li", {}, "Multiple ranges by catalog type: ", link(MULTIPLE_PRESET_SOURCE))),
+    h("p", { class: "hint" }, "To add or correct data, edit data.js. Every entry needs a source URL."),
+  );
+}
+
+initMarket(); initValuationForm(); renderValuation(); initPortfolio(); renderMethod();
+
+</script>
+</body>
+</html>
